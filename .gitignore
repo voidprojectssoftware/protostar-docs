@@ -9,6 +9,9 @@
 # keeps the hub a clean orchestrator with a single source of truth per product.
 /external
 
+# Working files of `npm run live`, one folder per running site
+/.live
+
 # Local env
 .env
 .env.local
