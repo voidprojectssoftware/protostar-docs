@@ -30,6 +30,13 @@ type Product = {
 
 const products = manifest.products as Product[];
 
+// Set only by scripts/live.mjs: the folder to read each product's docs from
+// (product id -> absolute path), so edits show at once. Builds never set it and
+// read the copies in external/.
+const liveSources: Record<string, string> = JSON.parse(
+  process.env.DOCS_LIVE_SOURCES ?? '{}',
+);
+
 const ORG = 'voidprojectssoftware';
 // Canonical public URL. The site is hosted on Azure Static Web Apps (deploy
 // lives in the private protostar-docs-infra repo); this repo stays host-agnostic.
@@ -38,13 +45,16 @@ const SITE_URL = 'https://docs.voidprojects.ai';
 // One docs plugin instance per product. The default docs instance (the hub's
 // own platform-level docs) is configured in the preset below.
 const productDocsPlugins = products.map((p) => {
+  // Send "edit this page" back to where the docs actually live: next to code.
+  const editUrl = `https://github.com/${p.repo}/edit/${p.ref}/${p.docsPath}/`;
   const options: Partial<DocsPluginOptions> = {
     id: p.id,
-    path: `external/${p.id}/docs`,
+    path: liveSources[p.id] ?? `external/${p.id}/docs`,
     routeBasePath: p.routeBasePath,
     sidebarPath: require.resolve('./sidebars.product.ts'),
-    // Send "edit this page" back to where the docs actually live: next to code.
-    editUrl: `https://github.com/${p.repo}/edit/${p.ref}/${p.docsPath}/`,
+    // A function, because Docusaurus appends the path above to a string, and that
+    // folder does not exist in the product's repo.
+    editUrl: ({docPath}) => `${editUrl}${docPath}`,
   };
   return ['@docusaurus/plugin-content-docs', options];
 });

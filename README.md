@@ -63,6 +63,20 @@ node scripts/fetch-docs.mjs --local    # always copy from sibling checkouts
 npm run start:no-fetch                 # reuse whatever is already in external/
 ```
 
+### Edit product docs and watch the page change
+
+`npm start` copies the docs once, so later edits do not show. To write docs, read them in place instead:
+
+```bash
+npm run live                           # sibling checkouts live, anything else from GitHub
+npm run live -- --source protostar-registry=../my-worktree/docs   # a git worktree's docs
+npm run live -- --name second --port 3001                         # a second site at the same time
+npm run live -- --host 0.0.0.0                                    # open it from another machine
+```
+
+Save a Markdown file and the page updates. `live` never touches `external/`; its working files are in
+`.live/<name>`. The protostar-registry AppHost runs it for you, with that checkout's docs.
+
 Build the static site:
 
 ```bash
