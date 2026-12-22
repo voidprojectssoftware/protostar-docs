@@ -45,20 +45,16 @@ const SITE_URL = 'https://docs.voidprojects.ai';
 // One docs plugin instance per product. The default docs instance (the hub's
 // own platform-level docs) is configured in the preset below.
 const productDocsPlugins = products.map((p) => {
-  const fetchedPath = `external/${p.id}/docs`;
-  const livePath = liveSources[p.id];
   // Send "edit this page" back to where the docs actually live: next to code.
   const editUrl = `https://github.com/${p.repo}/edit/${p.ref}/${p.docsPath}/`;
   const options: Partial<DocsPluginOptions> = {
     id: p.id,
-    path: livePath ?? fetchedPath,
+    path: liveSources[p.id] ?? `external/${p.id}/docs`,
     routeBasePath: p.routeBasePath,
     sidebarPath: require.resolve('./sidebars.product.ts'),
-    // Docusaurus appends the content path to a string editUrl, so a live path
-    // would change the link. Build the one the published site has instead.
-    editUrl: livePath
-      ? ({docPath}) => `${editUrl}${fetchedPath}/${docPath}`
-      : editUrl,
+    // A function, because Docusaurus appends the path above to a string, and that
+    // folder does not exist in the product's repo.
+    editUrl: ({docPath}) => `${editUrl}${docPath}`,
   };
   return ['@docusaurus/plugin-content-docs', options];
 });
